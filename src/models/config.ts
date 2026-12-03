@@ -85,6 +85,8 @@ export interface SourceConfig extends EventTextConfig {
   default_severity?: SeverityLevel;
   icon_map?: Record<string, string>;
   color_map?: Record<string, string>;
+  /** Keyword-to-severity mapping for REST and WebSocket events. */
+  severity_map?: Record<string, SeverityLevel>;
   /** Buttons rendered under each event. */
   actions?: ChronicleAction[];
   state_map?: Record<string, string>;
