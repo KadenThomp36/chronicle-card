@@ -1,8 +1,9 @@
 import { ISourceAdapter } from './adapter';
 import { HomeAssistant, TimeRange } from '../types';
-import { ChronicleEvent, SeverityLevel } from '../models/event';
+import { ChronicleEvent } from '../models/event';
 import { SourceConfig } from '../models/config';
 import { resolveIcon, resolveColor } from '../utils/icon-resolver';
+import { resolveSeverity } from '../utils/severity-resolver';
 
 function traversePath(obj: unknown, path: string): unknown {
   const parts = path.split('.');
@@ -193,7 +194,14 @@ export class RestAdapter implements ISourceAdapter {
       color: explicitColor || resolveColor(title, category, label, this.config.color_map, this.config.default_color),
       category,
       label,
-      severity: (getField('severity', this.config.default_severity || 'info') as SeverityLevel),
+      severity: resolveSeverity(
+        title,
+        category,
+        label,
+        this.config.severity_map,
+        this.config.default_severity,
+        getField('severity'),
+      ),
       entityId: getField('entityId', undefined) as string | undefined,
       entityName: getField('entityName', undefined) as string | undefined,
       actions: this.config.actions,
