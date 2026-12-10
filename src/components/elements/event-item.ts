@@ -246,6 +246,7 @@ export class EventItem extends LitElement {
               <span class="title" part="event-title" style=${titleStyle}>${e.title}</span>
               ${showBadge && e.severity !== 'info' ? html`
                 <chronicle-severity-badge
+                  exportparts="badge:severity-badge"
                   .severity=${e.severity}
                   .customColors=${this.appearance?.severity_colors}
                 ></chronicle-severity-badge>

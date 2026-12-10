@@ -289,7 +289,7 @@ export class EventGroupElement extends LitElement {
               <div class="children-content">
                 ${g.events.map((event) => html`
                   <chronicle-event-item
-                    exportparts="event-row,event-icon,event-card,event-title,event-time,event-description,event-details,event-tag,event-thumbnail"
+                    exportparts="event-row,event-icon,event-card,event-title,event-time,event-description,event-details,event-tag,event-thumbnail,severity-badge"
                     .event=${event}
                     .appearance=${this.appearance}
                     ?compact=${this.compact}

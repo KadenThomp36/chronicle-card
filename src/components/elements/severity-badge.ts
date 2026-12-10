@@ -34,7 +34,7 @@ export class SeverityBadge extends LitElement {
   protected render() {
     const color = safeColor(getSeverityColor(this.severity, this.customColors));
     return html`
-      <span class="badge" style="background-color: ${color}">
+      <span class="badge" part="badge" style="background-color: ${color}">
         ${localize(`chronicle.severity.${this.severity}`)}
       </span>
     `;
