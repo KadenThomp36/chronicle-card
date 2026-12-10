@@ -278,6 +278,7 @@ export class EventGroupElement extends LitElement {
 
             <ha-icon
               class="chevron ${g.expanded ? 'open' : nothing}"
+              part="group-chevron"
               icon="mdi:chevron-down"
             ></ha-icon>
           </div>

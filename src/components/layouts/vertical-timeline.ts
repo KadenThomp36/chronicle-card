@@ -129,7 +129,7 @@ export class VerticalTimeline extends LitElement {
                 isEventGroup(item)
                   ? html`
                     <chronicle-event-group
-                      exportparts="group-row,group-icon,group-count,group-header,group-summary,group-time,group-children,event-row,event-icon,event-card,event-title,event-time,event-description,event-details,event-tag,event-thumbnail,severity-badge"
+                      exportparts="group-row,group-icon,group-count,group-header,group-summary,group-time,group-chevron,group-children,event-row,event-icon,event-card,event-title,event-time,event-description,event-details,event-tag,event-thumbnail,severity-badge"
                       .group=${item}
                       .appearance=${this.appearance}
                       ?compact=${this.compact}
