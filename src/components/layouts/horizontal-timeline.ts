@@ -268,7 +268,7 @@ export class HorizontalTimeline extends LitElement {
 
   protected render() {
     if (!this.items || this.items.length === 0) {
-      return html`<chronicle-empty-state></chronicle-empty-state>`;
+      return html`<chronicle-empty-state exportparts="empty-state,empty-text"></chronicle-empty-state>`;
     }
 
     const height = this.appearance?.card_height;
@@ -278,12 +278,12 @@ export class HorizontalTimeline extends LitElement {
       : `height: ${fill ? '100%' : height}; align-items: center;`;
 
     return html`
-      <div class="wrapper">
-        <button class="scroll-btn left" aria-label="Scroll left" @click=${() => this._scroll(-200)}>
+      <div class="wrapper" part="timeline">
+        <button class="scroll-btn left" part="scroll-btn scroll-btn-left" aria-label="Scroll left" @click=${() => this._scroll(-200)}>
           <ha-icon icon="mdi:chevron-left"></ha-icon>
         </button>
 
-        <div class="scroll-container" style=${containerStyle}>
+        <div class="scroll-container" part="timeline-inner" style=${containerStyle}>
           ${this.items.map((item) =>
             isEventGroup(item)
               ? (item.expanded ? this._renderExpandedGroup(item) : this._renderGroupCard(item))
@@ -291,7 +291,7 @@ export class HorizontalTimeline extends LitElement {
           )}
         </div>
 
-        <button class="scroll-btn right" aria-label="Scroll right" @click=${() => this._scroll(200)}>
+        <button class="scroll-btn right" part="scroll-btn scroll-btn-right" aria-label="Scroll right" @click=${() => this._scroll(200)}>
           <ha-icon icon="mdi:chevron-right"></ha-icon>
         </button>
       </div>
@@ -303,24 +303,24 @@ export class HorizontalTimeline extends LitElement {
     const color = safeColor(event.color);
 
     return html`
-      <div class="event-card" role="button" tabindex="0"
+      <div class="event-card" part="event-card" role="button" tabindex="0"
         @click=${() => this._activate(event)}
         @keydown=${onActivate(() => this._activate(event))}
       >
         ${showImages && event.mediaUrl
-          ? html`<img class="card-media" src=${event.mediaUrl} alt="" loading="lazy" />`
+          ? html`<img class="card-media" part="event-thumbnail" src=${event.mediaUrl} alt="" loading="lazy" />`
           : html`
-            <div class="card-placeholder" style="background-color: ${color}">
+            <div class="card-placeholder" part="event-icon" style="background-color: ${color}">
               <ha-icon .icon=${validIcon(event.icon)}></ha-icon>
             </div>
           `
         }
-        <div class="card-body">
-          <div class="card-title" style=${lineClampStyle(this.appearance?.title_lines)}>
+        <div class="card-body" part="event-body">
+          <div class="card-title" part="event-title" style=${lineClampStyle(this.appearance?.title_lines)}>
             <span class="card-severity" style="background-color: ${color}"></span>
             ${event.title}
           </div>
-          <div class="card-time">${relativeTime(event.start)}</div>
+          <div class="card-time" part="event-time">${relativeTime(event.start)}</div>
         </div>
       </div>
     `;
@@ -331,27 +331,27 @@ export class HorizontalTimeline extends LitElement {
     const showImages = this.appearance?.show_images !== false;
 
     return html`
-      <div class="group-card" role="button" tabindex="0" aria-expanded="false"
+      <div class="group-card" part="group-header" role="button" tabindex="0" aria-expanded="false"
         @click=${() => this._toggleGroup(group)}
         @keydown=${onActivate(() => this._toggleGroup(group))}
       >
         ${showImages && rep.mediaUrl
           ? html`
             <div class="group-media" style="padding: 0;">
-              <img class="card-media" src=${rep.mediaUrl} alt="" loading="lazy" />
-              <span class="group-badge">${group.events.length}</span>
+              <img class="card-media" part="event-thumbnail" src=${rep.mediaUrl} alt="" loading="lazy" />
+              <span class="group-badge" part="group-count">${group.events.length}</span>
             </div>
           `
           : html`
-            <div class="group-media" style="background-color: ${safeColor(rep.color)}">
+            <div class="group-media" part="group-icon" style="background-color: ${safeColor(rep.color)}">
               <ha-icon .icon=${validIcon(rep.icon)}></ha-icon>
-              <span class="group-badge">${group.events.length}</span>
+              <span class="group-badge" part="group-count">${group.events.length}</span>
             </div>
           `
         }
         <div class="group-body">
-          <div class="group-title">${group.summary}</div>
-          <div class="group-time">${relativeTime(rep.start)}</div>
+          <div class="group-title" part="group-summary">${group.summary}</div>
+          <div class="group-time" part="group-time">${relativeTime(rep.start)}</div>
         </div>
       </div>
     `;
@@ -361,26 +361,26 @@ export class HorizontalTimeline extends LitElement {
     const showImages = this.appearance?.show_images !== false;
 
     return html`
-      <div class="group-expanded">
+      <div class="group-expanded" part="group-children">
         ${group.events.map((event) => html`
-          <div class="event-card" role="button" tabindex="0"
+          <div class="event-card" part="event-card" role="button" tabindex="0"
         @click=${() => this._activate(event)}
         @keydown=${onActivate(() => this._activate(event))}
       >
             ${showImages && event.mediaUrl
-              ? html`<img class="card-media" src=${event.mediaUrl} alt="" loading="lazy" />`
+              ? html`<img class="card-media" part="event-thumbnail" src=${event.mediaUrl} alt="" loading="lazy" />`
               : html`
-                <div class="card-placeholder" style="background-color: ${safeColor(event.color)}">
+                <div class="card-placeholder" part="event-icon" style="background-color: ${safeColor(event.color)}">
                   <ha-icon .icon=${validIcon(event.icon)}></ha-icon>
                 </div>
               `
             }
-            <div class="card-body">
-              <div class="card-title" style=${lineClampStyle(this.appearance?.title_lines)}>
+            <div class="card-body" part="event-body">
+              <div class="card-title" part="event-title" style=${lineClampStyle(this.appearance?.title_lines)}>
                 <span class="card-severity" style="background-color: ${safeColor(event.color)}"></span>
                 ${event.title}
               </div>
-              <div class="card-time">${relativeTime(event.start)}</div>
+              <div class="card-time" part="event-time">${relativeTime(event.start)}</div>
             </div>
           </div>
         `)}

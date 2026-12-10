@@ -294,6 +294,7 @@ export class ChronicleCard extends LitElement {
         </div>
 
         <chronicle-detail-dialog .severityColors=${appearance.severity_colors}></chronicle-detail-dialog>
+        ${appearance.styles ? html`<style>${appearance.styles}</style>` : nothing}
       </ha-card>
     `;
   }

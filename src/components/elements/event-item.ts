@@ -224,14 +224,14 @@ export class EventItem extends LitElement {
     const descriptionStyle = lineClampStyle(this.appearance?.description_lines, true);
 
     return html`
-      <div class="event-row">
+      <div class="event-row" part="event-row">
         ${showIcons ? html`
-          <div class="icon-wrap" style="background-color: ${color}">
+          <div class="icon-wrap" part="event-icon" style="background-color: ${color}">
             <ha-icon .icon=${validIcon(e.icon)} style="color: ${tintColor(color)}"></ha-icon>
           </div>
         ` : nothing}
 
-        <div class="event-item"
+        <div class="event-item" part="event-card"
           role="button"
           tabindex="0"
           @pointerdown=${this._onPointerDown}
@@ -243,21 +243,21 @@ export class EventItem extends LitElement {
         >
           <div class="content">
             <div class="top-row ${titleStyle ? 'wrap' : ''}">
-              <span class="title" style=${titleStyle}>${e.title}</span>
+              <span class="title" part="event-title" style=${titleStyle}>${e.title}</span>
               ${showBadge && e.severity !== 'info' ? html`
                 <chronicle-severity-badge
                   .severity=${e.severity}
                   .customColors=${this.appearance?.severity_colors}
                 ></chronicle-severity-badge>
               ` : nothing}
-              ${time ? html`<span class="time">${time}</span>` : nothing}
+              ${time ? html`<span class="time" part="event-time">${time}</span>` : nothing}
             </div>
-            ${showDescription && e.description ? html`<div class="description" style=${descriptionStyle}>${e.description}</div>` : nothing}
-            ${e.details ? html`<div class="details">${e.details}</div>` : nothing}
+            ${showDescription && e.description ? html`<div class="description" part="event-description" style=${descriptionStyle}>${e.description}</div>` : nothing}
+            ${e.details ? html`<div class="details" part="event-details">${e.details}</div>` : nothing}
             <div class="meta-row">
-              ${showCategory && e.category ? html`<span class="category-tag">${e.category}</span>` : nothing}
-              ${showCategory && e.label ? html`<span class="category-tag">${e.label}</span>` : nothing}
-              ${showCategory && e.entityName && e.entityName !== e.title ? html`<span class="category-tag">${e.entityName}</span>` : nothing}
+              ${showCategory && e.category ? html`<span class="category-tag" part="event-tag">${e.category}</span>` : nothing}
+              ${showCategory && e.label ? html`<span class="category-tag" part="event-tag">${e.label}</span>` : nothing}
+              ${showCategory && e.entityName && e.entityName !== e.title ? html`<span class="category-tag" part="event-tag">${e.entityName}</span>` : nothing}
             </div>
             ${e.actions && e.actions.length > 0 ? html`
               <div class="actions-row">
@@ -269,7 +269,7 @@ export class EventItem extends LitElement {
           </div>
 
           ${showImages && e.mediaUrl ? html`
-            <img class="thumbnail" src=${e.mediaUrl} alt="" loading="lazy" />
+            <img class="thumbnail" part="event-thumbnail" src=${e.mediaUrl} alt="" loading="lazy" />
           ` : nothing}
         </div>
       </div>

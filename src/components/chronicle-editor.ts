@@ -83,6 +83,7 @@ const LABELS: Record<string, string> = {
   warning: 'Warning',
   info: 'Info',
   debug: 'Debug',
+  styles: 'Custom CSS',
 };
 
 const HELPERS: Record<string, string> = {
@@ -97,6 +98,7 @@ const HELPERS: Record<string, string> = {
   show_description: 'Secondary line such as "Off → On".',
   title_lines: 'Lines a long title can wrap onto before it is cut off with "…". 1 = single line, 0 = no limit.',
   description_lines: 'Same for the description line.',
+  styles: 'CSS injected into the card to override defaults (use ::part(...) for inner timeline/event elements).',
 };
 
 @customElement(EDITOR_NAME)
@@ -257,6 +259,7 @@ export class ChronicleEditor extends LitElement {
               { name: '', type: 'grid', schema: SEVERITY_KEYS.map((name) => ({ name, selector: { color_rgb: {} } })) },
             ],
           },
+          { name: 'styles', selector: { text: { multiline: true } } },
         ],
       },
     ];
