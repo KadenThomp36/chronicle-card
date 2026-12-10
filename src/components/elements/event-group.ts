@@ -239,13 +239,13 @@ export class EventGroupElement extends LitElement {
 
     return html`
       <div>
-        <div class="group-row">
-          <div class="icon-wrap" style="background-color: ${safeColor(rep.color)}">
+        <div class="group-row" part="group-row">
+          <div class="icon-wrap" part="group-icon" style="background-color: ${safeColor(rep.color)}">
             <ha-icon .icon=${validIcon(rep.icon)} style="color: ${tintColor(safeColor(rep.color))}"></ha-icon>
-            <span class="count-badge">${g.events.length}</span>
+            <span class="count-badge" part="group-count">${g.events.length}</span>
           </div>
 
-          <div class="group-header"
+          <div class="group-header" part="group-header"
             role="button"
             tabindex="0"
             aria-expanded=${g.expanded ? 'true' : 'false'}
@@ -256,8 +256,8 @@ export class EventGroupElement extends LitElement {
           >
             <div class="content">
               <div class="top-row">
-                <span class="summary">${g.summary}</span>
-                <span class="time-range">${timeStr}</span>
+                <span class="summary" part="group-summary">${g.summary}</span>
+                <span class="time-range" part="group-time">${timeStr}</span>
               </div>
             </div>
 
@@ -278,17 +278,19 @@ export class EventGroupElement extends LitElement {
 
             <ha-icon
               class="chevron ${g.expanded ? 'open' : nothing}"
+              part="group-chevron"
               icon="mdi:chevron-down"
             ></ha-icon>
           </div>
         </div>
 
-        <div class="children ${g.expanded ? 'expanded' : nothing}">
+        <div class="children ${g.expanded ? 'expanded' : nothing}" part="group-children">
           <div class="children-inner">
             ${g.expanded ? html`
               <div class="children-content">
                 ${g.events.map((event) => html`
                   <chronicle-event-item
+                    exportparts="event-row,event-icon,event-card,event-title,event-time,event-description,event-details,event-tag,event-thumbnail,severity-badge"
                     .event=${event}
                     .appearance=${this.appearance}
                     ?compact=${this.compact}

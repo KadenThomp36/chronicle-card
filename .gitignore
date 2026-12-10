@@ -3,6 +3,7 @@ node_modules/
 *.log
 .dmux/
 .dmux-hooks/
+dist/
 
 # Local tooling scratch
 .serena/

@@ -52,11 +52,11 @@ export class EmptyState extends LitElement {
 
   protected render() {
     return html`
-      <div class="empty">
+      <div class="empty" part="empty-state">
         <div class="icon-ring">
           <ha-icon icon="mdi:timeline-clock-outline"></ha-icon>
         </div>
-        <span class="text">${this.message || localize('chronicle.no_events')}</span>
+        <span class="text" part="empty-text">${this.message || localize('chronicle.no_events')}</span>
       </div>
     `;
   }

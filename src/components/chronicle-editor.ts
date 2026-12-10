@@ -46,6 +46,7 @@ const LABELS: Record<string, string> = {
   layout: 'Layout',
   time_format: 'Time format',
   max_events: 'Max events',
+  max_rows: 'Max rows',
   days_back: 'Days back',
   days_forward: 'Days forward',
   show_header: 'Show header',
@@ -83,10 +84,12 @@ const LABELS: Record<string, string> = {
   warning: 'Warning',
   info: 'Info',
   debug: 'Debug',
+  styles: 'Custom CSS',
 };
 
 const HELPERS: Record<string, string> = {
   time_format: 'Leave empty to follow your Home Assistant profile.',
+  max_rows: 'Limit top-level rows shown (individual events or groups). Leave empty for no limit.',
   days_back: 'Whole numbers are calendar days (0 = today since midnight); decimals are a rolling window.',
   days_forward: 'Show upcoming calendar/static events. 0 = none.',
   search: 'Only show events containing this text.',
@@ -97,6 +100,7 @@ const HELPERS: Record<string, string> = {
   show_description: 'Secondary line such as "Off → On".',
   title_lines: 'Lines a long title can wrap onto before it is cut off with "…". 1 = single line, 0 = no limit.',
   description_lines: 'Same for the description line.',
+  styles: 'CSS injected into the card to override defaults (use ::part(...) for inner timeline/event elements).',
 };
 
 @customElement(EDITOR_NAME)
@@ -178,6 +182,7 @@ export class ChronicleEditor extends LitElement {
           { name: 'days_back', selector: { number: { min: 0, max: 365, step: 'any', mode: 'box', unit_of_measurement: 'days' } } },
           { name: 'days_forward', selector: { number: { min: 0, max: 365, step: 'any', mode: 'box', unit_of_measurement: 'days' } } },
           { name: 'max_events', selector: { number: { min: 1, max: 1000, mode: 'box' } } },
+          { name: 'max_rows', selector: { number: { min: 1, max: 1000, mode: 'box' } } },
         ],
       },
       {
@@ -257,6 +262,7 @@ export class ChronicleEditor extends LitElement {
               { name: '', type: 'grid', schema: SEVERITY_KEYS.map((name) => ({ name, selector: { color_rgb: {} } })) },
             ],
           },
+          { name: 'styles', selector: { text: { multiline: true } } },
         ],
       },
     ];

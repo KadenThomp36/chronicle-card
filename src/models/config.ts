@@ -165,6 +165,8 @@ export interface AppearanceConfig {
   /** Same for the description line. */
   description_lines?: number;
   severity_colors?: Partial<Record<SeverityLevel, string>>;
+  /** Custom CSS rules injected into the card shadow root to override default styles. */
+  styles?: string;
 }
 
 export interface ChronicleCardConfig {
@@ -173,6 +175,8 @@ export interface ChronicleCardConfig {
   layout?: 'vertical' | 'horizontal';
   show_layout_toggle?: boolean;
   max_events?: number;
+  /** Limit the number of top-level rows (individual events or collapsed groups). */
+  max_rows?: number;
   /** Whole numbers count calendar days (0 = today since midnight); fractions are a rolling window. */
   days_back?: number;
   /** Look ahead (calendar/static sources), same day semantics as days_back. */

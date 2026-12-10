@@ -106,7 +106,7 @@ export class VerticalTimeline extends LitElement {
 
   protected render() {
     if (!this.items || this.items.length === 0) {
-      return html`<chronicle-empty-state></chronicle-empty-state>`;
+      return html`<chronicle-empty-state exportparts="empty-state,empty-text"></chronicle-empty-state>`;
     }
 
     const sections = this._groupByDate(this.items);
@@ -116,11 +116,12 @@ export class VerticalTimeline extends LitElement {
     this.classList.toggle('fill', fill);
 
     return html`
-      <div class="timeline-container" style=${style}>
-        <div class="timeline-inner">
+      <div class="timeline-container" part="timeline" style=${style}>
+        <div class="timeline-inner" part="timeline-inner">
           ${sections.map((section) => html`
-            <div class="date-section">
+            <div class="date-section" part="date-section">
               <chronicle-date-header
+                exportparts="date-header,date-label,date-line,date-count"
                 .label=${section.label}
                 .eventCount=${this._countEvents(section.items)}
               ></chronicle-date-header>
@@ -128,6 +129,7 @@ export class VerticalTimeline extends LitElement {
                 isEventGroup(item)
                   ? html`
                     <chronicle-event-group
+                      exportparts="group-row,group-icon,group-count,group-header,group-summary,group-time,group-chevron,group-children,event-row,event-icon,event-card,event-title,event-time,event-description,event-details,event-tag,event-thumbnail,severity-badge"
                       .group=${item}
                       .appearance=${this.appearance}
                       ?compact=${this.compact}
@@ -135,6 +137,7 @@ export class VerticalTimeline extends LitElement {
                   `
                   : html`
                     <chronicle-event-item
+                      exportparts="event-row,event-icon,event-card,event-title,event-time,event-description,event-details,event-tag,event-thumbnail,severity-badge"
                       .event=${item}
                       .appearance=${this.appearance}
                       ?compact=${this.compact}
