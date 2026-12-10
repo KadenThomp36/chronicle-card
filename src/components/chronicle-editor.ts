@@ -46,6 +46,7 @@ const LABELS: Record<string, string> = {
   layout: 'Layout',
   time_format: 'Time format',
   max_events: 'Max events',
+  max_rows: 'Max rows',
   days_back: 'Days back',
   days_forward: 'Days forward',
   show_header: 'Show header',
@@ -88,6 +89,7 @@ const LABELS: Record<string, string> = {
 
 const HELPERS: Record<string, string> = {
   time_format: 'Leave empty to follow your Home Assistant profile.',
+  max_rows: 'Limit top-level rows shown (individual events or groups). Leave empty for no limit.',
   days_back: 'Whole numbers are calendar days (0 = today since midnight); decimals are a rolling window.',
   days_forward: 'Show upcoming calendar/static events. 0 = none.',
   search: 'Only show events containing this text.',
@@ -180,6 +182,7 @@ export class ChronicleEditor extends LitElement {
           { name: 'days_back', selector: { number: { min: 0, max: 365, step: 'any', mode: 'box', unit_of_measurement: 'days' } } },
           { name: 'days_forward', selector: { number: { min: 0, max: 365, step: 'any', mode: 'box', unit_of_measurement: 'days' } } },
           { name: 'max_events', selector: { number: { min: 1, max: 1000, mode: 'box' } } },
+          { name: 'max_rows', selector: { number: { min: 1, max: 1000, mode: 'box' } } },
         ],
       },
       {
