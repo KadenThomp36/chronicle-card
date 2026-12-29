@@ -574,11 +574,25 @@
       .nav-links { display: none; }
       .mobile-menu-btn { display: block; }
       .version-badge { display: none; }
+      .btn-get-started { display: none; }
       .docs-main { padding: 24px 16px 80px; }
       .docs-main h1 { font-size: 28px; }
       .doc-section h2 { font-size: 22px; }
-      .doc-table { font-size: 12px; }
+      /* Wide tables scroll inside their own box, so the page itself never scrolls sideways */
+      .doc-table { display: block; overflow-x: auto; font-size: 12px; }
       .doc-table th, .doc-table td { padding: 8px 10px; }
+      .doc-section :is(p, li) code { overflow-wrap: anywhere; }
+      .resolution-chain li { display: block; position: relative; min-height: 53px; padding-left: 42px; }
+      .resolution-chain li::before { position: absolute; left: 0; top: 12px; }
+      /* Option tables: name, type and default on one line, the description full width below */
+      .option-table thead, .option-table tbody { display: block; }
+      .option-table tr { display: flex; flex-wrap: wrap; border: 1px solid var(--border); border-top: 0; }
+      .option-table thead tr { border-top: 1px solid var(--border); background: var(--surface-3); }
+      .option-table tbody tr:nth-child(even) { background: var(--surface-2); }
+      .option-table th, .option-table td { border: 0; flex: 0 0 74px; overflow-wrap: anywhere; }
+      .option-table :is(th, td):first-child { flex: 1 1 0; min-width: 0; }
+      .option-table :is(th, td):nth-child(3) { flex-basis: 100px; }
+      .option-table :is(th, td):last-child { flex: 0 0 100%; padding-top: 0; }
       .footer-grid { grid-template-columns: 1fr; gap: 24px; }
       .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
     }
@@ -798,7 +812,7 @@
       <div class="doc-section" id="card-options">
         <h2>Card Options</h2>
         <p>Top-level configuration options for the card.</p>
-        <table class="doc-table">
+        <table class="doc-table option-table">
           <thead>
             <tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr>
           </thead>
@@ -845,7 +859,7 @@
     <span class="hl-key">default_color</span>: <span class="hl-str">"#4CAF50"</span>
     <span class="hl-key">default_severity</span>: <span class="hl-str">info</span></div>
         </div>
-        <table class="doc-table">
+        <table class="doc-table option-table">
           <thead>
             <tr><th>Option</th><th>Type</th><th>Description</th></tr>
           </thead>
@@ -922,7 +936,7 @@
         <p>For REST and WebSocket sources, <code>severity_map</code> matches case-insensitive substrings in the combined title, category, and label. Chronicle uses a valid API severity (including <code>field_map.severity</code>) first, then the first matching valid rule in map order, then a valid <code>default_severity</code>, then <code>info</code>. Supported values are <code>critical</code>, <code>warning</code>, <code>info</code>, and <code>debug</code>. Blank patterns and invalid severity values are skipped.</p>
         <p>In the visual editor, open the source&rsquo;s <strong>Appearance</strong> section to edit <strong>Severity map</strong>.</p>
 
-        <table class="doc-table">
+        <table class="doc-table option-table">
           <thead>
             <tr><th>Option</th><th>Type</th><th>Description</th></tr>
           </thead>
@@ -1061,7 +1075,7 @@
         </div>
 
         <h3>History Source Options</h3>
-        <table class="doc-table">
+        <table class="doc-table option-table">
           <thead>
             <tr><th>Option</th><th>Type</th><th>Description</th></tr>
           </thead>
@@ -1084,7 +1098,7 @@
 
         <h3>Per-Entity Config (<code>entity_config.&lt;entity_id&gt;</code>)</h3>
         <p>Customize filtering, naming, and appearance for individual entities within a history source. Per-entity settings override source-level defaults, which override Home Assistant&rsquo;s defaults.</p>
-        <table class="doc-table">
+        <table class="doc-table option-table">
           <thead>
             <tr><th>Option</th><th>Type</th><th>Description</th></tr>
           </thead>
@@ -1168,7 +1182,7 @@
     <span class="hl-key">entities</span>:
       - <span class="hl-str">automation.noise_above_30db</span></div>
         </div>
-        <table class="doc-table">
+        <table class="doc-table option-table">
           <thead>
             <tr><th>Option</th><th>Type</th><th>Description</th></tr>
           </thead>
@@ -1268,7 +1282,7 @@
       <div class="doc-section" id="source-options">
         <h2>Source Options (All Types)</h2>
         <p>These options are available on every source type.</p>
-        <table class="doc-table">
+        <table class="doc-table option-table">
           <thead>
             <tr><th>Option</th><th>Type</th><th>Description</th></tr>
           </thead>
@@ -1312,7 +1326,7 @@
     - <span class="hl-str">debug</span>
   <span class="hl-key">exclude_search</span>: <span class="hl-str">"proxmox"</span></div>
         </div>
-        <table class="doc-table">
+        <table class="doc-table option-table">
           <thead>
             <tr><th>Option</th><th>Type</th><th>Description</th></tr>
           </thead>
@@ -1347,7 +1361,7 @@
   <span class="hl-key">group_by</span>: <span class="hl-str">category</span>
   <span class="hl-key">group_name</span>: <span class="hl-str">"{count} {label} events"</span></div>
         </div>
-        <table class="doc-table">
+        <table class="doc-table option-table">
           <thead>
             <tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr>
           </thead>
@@ -1419,7 +1433,7 @@
     <span class="hl-key">info</span>: <span class="hl-str">"#2196F3"</span>
     <span class="hl-key">debug</span>: <span class="hl-str">"#9E9E9E"</span></div>
         </div>
-        <table class="doc-table">
+        <table class="doc-table option-table">
           <thead>
             <tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr>
           </thead>
@@ -1514,7 +1528,7 @@
         <span class="hl-key">confirmation</span>:
           <span class="hl-key">text</span>: <span class="hl-str">Dismiss this alert?</span></div>
         </div>
-        <table class="doc-table">
+        <table class="doc-table option-table">
           <thead>
             <tr><th>Option</th><th>Type</th><th>Description</th></tr>
           </thead>
