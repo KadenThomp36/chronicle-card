@@ -50,11 +50,11 @@ export class DateHeader extends LitElement {
 
   protected render() {
     return html`
-      <div class="date-header">
-        <span class="label">${this.label}</span>
-        <span class="line"></span>
+      <div class="date-header" part="date-header">
+        <span class="label" part="date-label">${this.label}</span>
+        <span class="line" part="date-line"></span>
         ${this.eventCount > 0
-          ? html`<span class="count">${this.eventCount}</span>`
+          ? html`<span class="count" part="date-count">${this.eventCount}</span>`
           : ''}
       </div>
     `;

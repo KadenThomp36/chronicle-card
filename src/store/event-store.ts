@@ -353,6 +353,11 @@ export class EventStore {
       items.sort((a, b) => itemTimestamp(b) - itemTimestamp(a));
     }
 
+    const maxRows = this.config.max_rows;
+    if (maxRows && maxRows > 0 && items.length > maxRows) {
+      items = items.slice(0, maxRows);
+    }
+
     for (const item of items) {
       if (isEventGroup(item)) item.expanded = this.expandedGroups.has(groupKey(item));
     }

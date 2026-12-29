@@ -267,6 +267,7 @@ const dialogStyles = css`
 @customElement('chronicle-detail-dialog')
 export class DetailDialog extends LitElement {
   @property({ attribute: false }) severityColors?: Partial<Record<SeverityLevel, string>>;
+  @property({ attribute: false }) customStyles?: string;
 
   private _event: ChronicleEvent | null = null;
   private _open = false;
@@ -359,10 +360,10 @@ export class DetailDialog extends LitElement {
 
     return html`
       <div class=${this._open ? 'open' : ''}>
-        <div class="overlay" @click=${() => this.close()}></div>
-        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="chronicle-dialog-title" tabindex="-1">
-          <div class="handle"></div>
-          <button class="close-btn" aria-label=${localize('chronicle.detail.close')} @click=${() => this.close()}>
+        <div class="overlay" part="overlay" @click=${() => this.close()}></div>
+        <div class="dialog" part="dialog" role="dialog" aria-modal="true" aria-labelledby="chronicle-dialog-title" tabindex="-1">
+          <div class="handle" part="handle"></div>
+          <button class="close-btn" part="close-btn" aria-label=${localize('chronicle.detail.close')} @click=${() => this.close()}>
             <ha-icon icon="mdi:close"></ha-icon>
           </button>
 
@@ -384,37 +385,37 @@ export class DetailDialog extends LitElement {
             </a>
           ` : nothing}
 
-          <div class="body ${mediaSrc ? 'body-with-media' : ''}">
-            <div class="header">
-              <div class="header-icon" style="background-color: ${safeColor(e.color)}">
+          <div class="body ${mediaSrc ? 'body-with-media' : ''}" part="dialog-body">
+            <div class="header" part="dialog-header">
+              <div class="header-icon" part="dialog-icon" style="background-color: ${safeColor(e.color)}">
                 <ha-icon .icon=${validIcon(e.icon)}></ha-icon>
               </div>
               <div class="header-text">
-                <div class="header-title" id="chronicle-dialog-title">${e.title}</div>
-                <div class="header-time">${formatDateTime(e.start)}</div>
+                <div class="header-title" part="dialog-title" id="chronicle-dialog-title">${e.title}</div>
+                <div class="header-time" part="dialog-time">${formatDateTime(e.start)}</div>
               </div>
             </div>
 
             <div class="tags">
-              <span class="severity-tag" style="background-color: ${severityColor}">
+              <span class="severity-tag" part="severity-tag" style="background-color: ${severityColor}">
                 ${localize(`chronicle.severity.${e.severity}`)}
               </span>
-              ${e.category ? html`<span class="tag">${e.category}</span>` : nothing}
-              ${e.label ? html`<span class="tag">${e.label}</span>` : nothing}
-              ${e.sourceType ? html`<span class="tag">${e.sourceType}</span>` : nothing}
+              ${e.category ? html`<span class="tag" part="dialog-tag">${e.category}</span>` : nothing}
+              ${e.label ? html`<span class="tag" part="dialog-tag">${e.label}</span>` : nothing}
+              ${e.sourceType ? html`<span class="tag" part="dialog-tag">${e.sourceType}</span>` : nothing}
             </div>
 
-            ${e.description ? html`<div class="description">${e.description}</div>` : nothing}
-            ${e.details ? html`<div class="details">${e.details}</div>` : nothing}
+            ${e.description ? html`<div class="description" part="dialog-description">${e.description}</div>` : nothing}
+            ${e.details ? html`<div class="details" part="dialog-details">${e.details}</div>` : nothing}
 
             ${showMoreInfo ? html`
-              <button class="more-info-btn" @click=${() => this._moreInfo(e.entityId!)}>
+              <button class="more-info-btn" part="more-info-btn" @click=${() => this._moreInfo(e.entityId!)}>
                 <ha-icon icon="mdi:information-outline"></ha-icon>
                 ${localize('chronicle.detail.more_info')}
               </button>
             ` : nothing}
 
-            <div class="meta-table">
+            <div class="meta-table" part="meta-table">
               ${e.entityName ? this._row('chronicle.detail.entity', e.entityName) : nothing}
               ${e.entityId ? this._row('chronicle.detail.entity_id', e.entityId) : nothing}
               ${this._row('chronicle.detail.source', e.sourceId)}
@@ -425,6 +426,7 @@ export class DetailDialog extends LitElement {
           </div>
         </div>
       </div>
+      ${this.customStyles ? html`<style>${this.customStyles}</style>` : nothing}
     `;
   }
 
