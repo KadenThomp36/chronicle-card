@@ -623,7 +623,7 @@
       </ul>
     </nav>
     <div class="nav-right">
-      <span class="version-badge">v1.15.1</span>
+      <span class="version-badge">v1.16.0</span>
       <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
       </button>
@@ -808,6 +808,7 @@
             <tr><td><code>layout</code></td><td>string</td><td><code>vertical</code></td><td><code>vertical</code> or <code>horizontal</code></td></tr>
             <tr><td><code>show_layout_toggle</code></td><td>boolean</td><td><code>true</code></td><td>Show button to switch layouts</td></tr>
             <tr><td><code>max_events</code></td><td>number</td><td><code>50</code></td><td>Maximum events to display</td></tr>
+            <tr><td><code>max_rows</code></td><td>number</td><td><em>none</em></td><td>Maximum rows to display. A single event is one row and a group is one row, however many events it holds. Applied after <code>max_events</code> and grouping</td></tr>
             <tr><td><code>days_back</code></td><td>number</td><td><code>7</code></td><td>How far back to look. Whole numbers are calendar days: <code>0</code> = today since midnight, <code>1</code> = yesterday and today. Decimals are a rolling window (<code>0.5</code> = the last 12 hours)</td></tr>
             <tr><td><code>days_forward</code></td><td>number</td><td><code>0</code></td><td>Look ahead for upcoming calendar/static events, with the same day semantics as <code>days_back</code></td></tr>
             <tr><td><code>time_format</code></td><td>string</td><td><em>profile</em></td><td><code>12h</code> or <code>24h</code>. Unset follows your Home Assistant profile, as do the date format and time zone</td></tr>
@@ -931,7 +932,7 @@
             <tr><td><code>response_path</code></td><td>string</td><td>Dot-notation path to the events array in the response</td></tr>
             <tr><td><code>field_map</code></td><td>object</td><td>Maps response fields to Chronicle event fields</td></tr>
             <tr><td><code>severity_map</code></td><td>object</td><td>Keyword-to-severity rules for REST and WebSocket events (e.g. <code>{"Left Open": "warning"}</code>)</td></tr>
-            <tr><td><code>media_url_template</code></td><td>string</td><td>Template for media URLs with <code>{field}</code> placeholders</td></tr>
+            <tr><td><code>media_url_template</code></td><td>string</td><td>Template for media URLs with <code>{field}</code> placeholders. Home Assistant paths are signed automatically</td></tr>
             <tr><td><code>clip_url_template</code></td><td>string</td><td>Video clip URL template with the same <code>{field}</code> placeholders as <code>media_url_template</code> (e.g. <code>/api/frigate/notifications/{id}/clip.mp4</code>). The detail dialog plays the clip in an inline video player instead of the still image. For Frigate clip URLs, Safari and iOS play the matching HLS playlist automatically (see <a href="#ios-clips">Clip playback on iPhone/iPad</a>)</td></tr>
             <tr><td><code>poll_interval</code></td><td>number</td><td>Polling interval in seconds</td></tr>
           </tbody>
@@ -1018,7 +1019,7 @@
         </div>
 
         <h3>Images &amp; Clips</h3>
-        <p><code>image_template</code> sets each event&rsquo;s thumbnail. It can be a plain URL or path, or a Jinja2 template rendered per event with the variables <code>entity_id</code>, <code>state</code>, <code>old_state</code>, <code>timestamp</code>, <code>attributes</code> and <code>source_name</code>. <code>clip_template</code> works the same way and plays a video in the detail dialog while the thumbnail stays a still image. It also accepts a <code>media-source://</code> id, such as a file in your media folder, and <code>clip_url_template</code> is accepted as another name for it. Plain (non-Jinja) strings can use the same <code>{field}</code> placeholders as actions, e.g. <code>/local/snapshots/{entity_id}.jpg</code>. Authenticated HA paths (<code>/api/&hellip;</code>, <code>/media/&hellip;</code>) are signed automatically so the video player can load them. Rendered templates are cached, so polling doesn&rsquo;t re-render them. See <a href="#ios-clips">Clip playback on iPhone/iPad</a> for what happens when a clip can&rsquo;t play.</p>
+        <p><code>image_template</code> sets each event&rsquo;s thumbnail. It can be a plain URL or path, or a Jinja2 template rendered per event with the variables <code>entity_id</code>, <code>state</code>, <code>old_state</code>, <code>timestamp</code>, <code>attributes</code> and <code>source_name</code>. <code>clip_template</code> works the same way and plays a video in the detail dialog while the thumbnail stays a still image. It also accepts a <code>media-source://</code> id, such as a file in your media folder, and <code>clip_url_template</code> is accepted as another name for it. Plain (non-Jinja) strings can use the same <code>{field}</code> placeholders as actions, e.g. <code>/local/snapshots/{entity_id}.jpg</code>. Rendered templates are cached, so polling doesn&rsquo;t re-render them. See <a href="#ios-clips">Clip playback on iPhone/iPad</a> for what happens when a clip can&rsquo;t play.</p>
         <div class="code-block">
           <div class="code-header">
             <span>yaml</span>
@@ -1040,8 +1041,23 @@
     <span class="hl-key">clip_template</span>: &gt;-
       media-source://media_source/local/clips/driveway_{{ as_timestamp(timestamp) | timestamp_custom('%Y%m%d_%H%M%S', true) }}.mp4</div>
         </div>
+        <p><strong>Paths that need a login.</strong> Home Assistant paths under <code>/api/</code> and <code>/media/</code> (UniFi Protect thumbnails, Frigate snapshots, files in your media folder) are signed automatically for thumbnails and clips, and <code>media-source://</code> ids are resolved. This applies to REST <code>mediaUrl</code> / <code>media_url_template</code> images as well. <code>/local/</code> files, URLs on other servers and URLs that are already signed are used as they are.</p>
+        <div class="code-block">
+          <div class="code-header">
+            <span>yaml</span>
+            <button class="code-copy" onclick="copyCode(this)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copy</button>
+          </div>
+          <div class="code-body"><span class="hl-key">sources</span>:
+  - <span class="hl-key">type</span>: <span class="hl-str">history</span>
+    <span class="hl-key">entities</span>:
+      - <span class="hl-str">event.front_door_camera_smart_detection</span>
+    <span class="hl-key">image_template</span>: &gt;-
+      {% if attributes.get('event_id') %}
+        /api/unifiprotect/thumbnail/{{ config_entry_id(entity_id) }}/{{ attributes.get('event_id') }}
+      {% endif %}</div>
+        </div>
         <div class="callout-info" style="margin-top:12px;">
-          Use <code>/local/</code> URLs (files in <code>/config/www/</code>) or integration proxy URLs such as Frigate snapshots. Home Assistant&rsquo;s <code>/api/camera_proxy/</code> URLs need an auth header that images can&rsquo;t send.
+          <code>/api/camera_proxy/&lt;camera&gt;</code> works too, but it always shows the camera&rsquo;s current picture, not the one from the time of the event. For that, use an image saved per event, such as the <a href="#blueprint-snapshots">snapshots blueprint</a> makes.
         </div>
 
         <h3>History Source Options</h3>
@@ -1419,6 +1435,37 @@
             <tr><td><code>title_lines</code></td><td>number</td><td><code>1</code></td><td>Lines a long event title may wrap onto before it is cut off with &ldquo;&hellip;&rdquo; (vertical and horizontal layouts). <code>1</code> = single line, <code>0</code> = no limit</td></tr>
             <tr><td><code>description_lines</code></td><td>number</td><td><code>1</code></td><td>Same for the description line. Line breaks in the text (e.g. a multi-line logbook message) are kept when it wraps</td></tr>
             <tr><td><code>severity_colors</code></td><td>object</td><td>(built-in)</td><td>Override severity level colors</td></tr>
+            <tr><td><code>styles</code></td><td>string</td><td><em>none</em></td><td>Custom CSS for the card and the detail dialog (see <a href="#custom-css">Custom CSS</a>)</td></tr>
+          </tbody>
+        </table>
+
+        <h3 id="custom-css">Custom CSS</h3>
+        <p><code>appearance.styles</code> is applied after the card&rsquo;s own styles, so your rule wins when the selectors are equally specific. In the visual editor it is <strong>Custom CSS</strong> under <strong>Appearance</strong>.</p>
+        <div class="code-block">
+          <div class="code-header">
+            <span>yaml</span>
+            <button class="code-copy" onclick="copyCode(this)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copy</button>
+          </div>
+          <div class="code-body"><span class="hl-key">appearance</span>:
+  <span class="hl-key">styles</span>: |
+    ha-card { background: rgba(20, 20, 30, 0.8); }
+    chronicle-vertical-timeline::part(event-title) { color: var(--primary-color); }
+    .dialog { border-radius: 8px; }</div>
+        </div>
+        <ul>
+          <li><strong>Card frame:</strong> use normal selectors: <code>ha-card</code>, <code>.card-header</code>, <code>.title</code>, <code>.card-content</code>.</li>
+          <li><strong>Inside the timeline:</strong> use <code>::part(&hellip;)</code> on <code>chronicle-vertical-timeline</code> or <code>chronicle-horizontal-timeline</code>.</li>
+          <li><strong>Detail dialog:</strong> use its class names: <code>.overlay</code>, <code>.dialog</code>, <code>.close-btn</code>, <code>.header-icon</code>, <code>.header-title</code>, <code>.header-time</code>, <code>.severity-tag</code>, <code>.tag</code>, <code>.description</code>, <code>.details</code>, <code>.more-info-btn</code>, <code>.meta-table</code>. The background colors of <code>.header-icon</code> and <code>.severity-tag</code> need <code>!important</code>.</li>
+        </ul>
+        <p>The same CSS goes into the card and the dialog, so a <code>:host</code> rule affects both.</p>
+        <table class="doc-table">
+          <thead>
+            <tr><th>Parts</th><th>Layouts</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>timeline</code>, <code>timeline-inner</code>, <code>event-card</code>, <code>event-icon</code>, <code>event-title</code>, <code>event-time</code>, <code>event-thumbnail</code>, <code>group-header</code>, <code>group-icon</code>, <code>group-count</code>, <code>group-summary</code>, <code>group-time</code>, <code>group-children</code>, <code>empty-state</code>, <code>empty-text</code></td><td>Both</td></tr>
+            <tr><td><code>date-section</code>, <code>date-header</code>, <code>date-label</code>, <code>date-line</code>, <code>date-count</code>, <code>event-row</code>, <code>event-description</code>, <code>event-details</code>, <code>event-tag</code>, <code>severity-badge</code>, <code>group-row</code>, <code>group-thumbnail</code>, <code>group-chevron</code></td><td>Vertical</td></tr>
+            <tr><td><code>event-body</code>, <code>scroll-btn</code>, <code>scroll-btn-left</code>, <code>scroll-btn-right</code></td><td>Horizontal</td></tr>
           </tbody>
         </table>
       </div>
@@ -1491,7 +1538,7 @@
             <tr><td><code>{title}</code></td><td>Event title</td></tr>
             <tr><td><code>{source}</code></td><td>Source name</td></tr>
             <tr><td><code>{start}</code> / <code>{end}</code></td><td>Event start / end time</td></tr>
-            <tr><td><code>{media_url}</code></td><td>Resolved media URL</td></tr>
+            <tr><td><code>{media_url}</code></td><td>Image URL, without the signature Chronicle adds for display</td></tr>
             <tr><td><code>{clip_url}</code></td><td>Resolved clip URL</td></tr>
             <tr><td><code>{category}</code></td><td>Event category</td></tr>
             <tr><td><code>{severity}</code></td><td>Severity level</td></tr>

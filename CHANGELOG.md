@@ -1,24 +1,43 @@
-# Chronicle Card v1.15.1 — Templates in Static Events
+# Chronicle Card v1.16.0 — Signed Thumbnails, Custom CSS and Severity Rules
 
-A small fix release: static events now understand Jinja2 templates. Existing configs look the same as before.
+Thumbnails from Home Assistant paths that need a login now load, and there are three new options: custom CSS, a row limit, and keyword rules for severity. Existing configs look the same as before.
 
 ## Bug Fixes
 
-- **Templated start times on static events work (#40).** A static event with `start: "{{ now() + timedelta(hours=3) }}"` used to show up at the current time, because the template was never rendered and the unparseable text fell back to "now". The card now renders Jinja2 in `start`, `end`, `title` and `description` through Home Assistant on every refresh, so relative times stay current. Thanks @wiccan2 for the report.
+- **Thumbnails under `/api/` and `/media/` load (#43).** An `image_template` that pointed at a path like `/api/unifiprotect/thumbnail/…` showed a broken image, because the browser can't send your login with an image request. The card now signs these paths, as it already did for clips. `image_template` also accepts `media-source://` ids, and REST `mediaUrl` / `media_url_template` images are signed too. Thanks @simbaja for the report and the suggested fix.
+  - Signed URLs are reused between refreshes and renewed well before they expire, so a dashboard that stays open keeps its images. They are also renewed after Home Assistant restarts.
+  - `/local/` files, URLs on other servers and URLs that are already signed are left alone.
+  - `/api/camera_proxy/<camera>` now works in `image_template`. It shows the camera's current picture, not the one from the time of the event.
+- **Clips and images with `#`, `?` or `%` in the file name** no longer break when they are signed.
+
+## New Features
+
+- **Custom CSS (#42).** `appearance.styles` takes CSS for the card and the detail dialog. Elements inside the timeline have named parts for `::part(...)`. The [README](https://github.com/KadenThomp36/chronicle-card#custom-css) lists them all. Thanks @simbaja.
 
   ```yaml
-  days_forward: 1
-  sources:
-    - type: static
-      name: Upcoming
-      events:
-        - title: "Dishwasher done"
-          start: "{{ now() + timedelta(hours=3) }}"
-        - title: "Next alarm"
-          start: "{{ states('sensor.phone_next_alarm') }}"
+  appearance:
+    styles: |
+      ha-card { background: rgba(20, 20, 30, 0.8); }
+      chronicle-vertical-timeline::part(event-title) { color: var(--primary-color); }
+      .dialog { border-radius: 8px; }
   ```
 
-- **A static event with a start that isn't a valid date is skipped** with a warning in the browser console, instead of silently appearing at the current time.
-- **More date formats are accepted everywhere**, including Python/Jinja output such as `2025-04-01 10:00:00.123456+00:00` (which Safari and the iOS app used to reject) and epoch seconds from `as_timestamp()`.
+- **Row limit (#42).** `max_rows` limits how many rows the timeline shows. A group counts as one row, however many events it holds. Thanks @simbaja.
+- **Severity by keyword for REST and WebSocket sources (#41).** `severity_map` sets the severity of events whose title, category or label contains some text. A valid severity from the API comes first, then the first matching rule, then `default_severity`. Thanks @djamelinfo.
 
-Remember that future events only show when `days_forward` is set.
+  ```yaml
+  sources:
+    - type: rest
+      url: /api/some_integration/events
+      severity_map:
+        "Left Open": warning
+      default_severity: info
+  ```
+
+## Visual editor
+
+- **Max rows** is with the general options, **Custom CSS** is under Appearance, and **Severity map** is under Appearance in REST sources.
+
+## Other changes
+
+- An unknown severity value from an API now falls back to `severity_map`, `default_severity` or `info`, instead of showing up as an untranslated badge.

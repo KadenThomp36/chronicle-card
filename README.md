@@ -19,8 +19,9 @@ A universal, extensible timeline card for [Home Assistant](https://www.home-assi
 - **Vertical & horizontal layouts** — Toggle between a scrollable timeline and a horizontal card ribbon
 - **Automatic icon & color inference** — 150+ keyword rules match event titles to MDI icons and colors, no config needed
 - **Event grouping** — Clusters rapid events (e.g. 5 motion detections in 2 minutes) into expandable groups
-- **Thumbnail support** — Displays event images from cameras, Frigate snapshots, or any URL
-- **Severity system** — Critical / Warning / Info / Debug badges with customizable colors
+- **Thumbnail support** — Displays event images from cameras, Frigate snapshots, or any URL. Home Assistant paths that need a login are signed for you
+- **Severity system** — Critical / Warning / Info / Debug badges with customizable colors, and keyword rules for REST/WebSocket events
+- **Custom CSS** — Restyle any part of the card and the detail dialog with `appearance.styles`
 - **Native actions** — Tap/hold actions and action buttons use Home Assistant's own action handler (perform-action with confirmation, navigate, url, more-info, toggle, assist)
 - **Detail dialog** — Click any event for a rich popup with full description, image, metadata, and actions
 - **Visual config editor** — Full GUI editor in the HA dashboard editor, no YAML required
@@ -80,6 +81,7 @@ That's it. The card will fetch events from the calendar entity, automatically as
 | `layout` | string | `vertical` | `vertical` or `horizontal` |
 | `show_layout_toggle` | boolean | `true` | Show button to switch layouts |
 | `max_events` | number | `50` | Maximum events to display |
+| `max_rows` | number | *none* | Maximum rows to display. A single event is one row and a group is one row, however many events it holds. Applied after `max_events` and grouping |
 | `days_back` | number | `7` | How far back to look. Whole numbers are calendar days — `0` = today since midnight, `1` = yesterday and today. Decimals are a rolling window (`0.5` = the last 12 hours) |
 | `days_forward` | number | `0` | Look ahead for upcoming calendar/static events, same day semantics as `days_back` |
 | `time_format` | string | *profile* | `12h` or `24h`. Unset follows your Home Assistant profile (as do date format and time zone) |
@@ -260,7 +262,7 @@ sources:
 
 Template variables: `entity_id`, `state`, `old_state`, `timestamp`, `attributes`, `source_name`. Results are cached, so polling doesn't re-render them. Plain (non-Jinja) strings can use the same `{field}` placeholders as actions, e.g. `/local/snapshots/{entity_id}.jpg`.
 
-**Video clips** — `clip_template` works the same way and plays the clip in the detail dialog, while the thumbnail stays the still image. It accepts a URL/path, a `media-source://` id (e.g. a file in your media folder) or a Jinja2 template. `clip_url_template` is accepted as another name for it, the same as on REST sources. Authenticated HA paths (`/api/…`, `/media/…`) are signed automatically, so the video player can load them. See [Clip playback on iPhone/iPad](#clip-playback-on-iphoneipad) for what happens when a clip can't play.
+**Video clips** — `clip_template` works the same way and plays the clip in the detail dialog, while the thumbnail stays the still image. It accepts a URL/path, a `media-source://` id (e.g. a file in your media folder) or a Jinja2 template. `clip_url_template` is accepted as another name for it, the same as on REST sources. Authenticated HA paths are signed here too. See [Clip playback on iPhone/iPad](#clip-playback-on-iphoneipad) for what happens when a clip can't play.
 
 ```yaml
 sources:
@@ -272,7 +274,20 @@ sources:
       media-source://media_source/local/clips/driveway_{{ as_timestamp(timestamp) | timestamp_custom('%Y%m%d_%H%M%S', true) }}.mp4
 ```
 
-> **Note:** Use `/local/` URLs (files in `/config/www/`) or integration-specific proxy URLs (e.g. Frigate snapshots). HA's `/api/camera_proxy/` URLs require bearer token auth that `<img>` tags cannot send.
+**Paths that need a login** — Home Assistant paths under `/api/` and `/media/` (UniFi Protect thumbnails, Frigate snapshots, files in your media folder) are signed automatically for thumbnails and clips, and `media-source://` ids are resolved. This applies to REST `mediaUrl` / `media_url_template` images as well. `/local/` files, URLs on other servers and URLs that are already signed are used as they are.
+
+```yaml
+sources:
+  - type: history
+    entities:
+      - event.front_door_camera_smart_detection
+    image_template: >-
+      {% if attributes.get('event_id') %}
+        /api/unifiprotect/thumbnail/{{ config_entry_id(entity_id) }}/{{ attributes.get('event_id') }}
+      {% endif %}
+```
+
+> **Note:** `/api/camera_proxy/<camera>` works too, but it always shows the camera's current picture, not the one from the time of the event. For that, use an image saved per event, such as the [snapshots blueprint](#camera-detection-snapshots-blueprint) makes.
 
 **Tap & hold actions** — Use Home Assistant's standard actions on timeline events (available on every source type):
 
@@ -398,7 +413,7 @@ Dates may be ISO strings (`2025-04-01T10:00:00`, `2025-04-01 10:00:00+01:00`), d
 | `response_path` | string | Dot-notation path to the events array in the response (e.g. `data.events`) |
 | `field_map` | object | Map response fields to Chronicle fields. Keys are Chronicle field names, values are source field names |
 | `severity_map` | object | Keyword-to-severity rules for REST and WebSocket events (e.g. `{"Left Open": "warning"}`) |
-| `media_url_template` | string | URL template with `{field}` placeholders (e.g. `/api/frigate/notifications/{id}/snapshot.jpg`) |
+| `media_url_template` | string | URL template with `{field}` placeholders (e.g. `/api/frigate/notifications/{id}/snapshot.jpg`). Home Assistant paths are signed automatically |
 | `clip_url_template` | string | Video clip URL template, same `{field}` placeholders. The detail dialog plays the clip in an inline video player instead of the still/gif. For Frigate clip URLs, Safari and iOS play the matching HLS playlist automatically (see [Clip playback on iPhone/iPad](#clip-playback-on-iphoneipad)) |
 | `poll_interval` | number | Seconds between fetches (default: 30) |
 
@@ -578,6 +593,31 @@ appearance:
 | `title_lines` | number | `1` | Lines a long event title may wrap onto before it is cut off with "…" (vertical and horizontal layouts). `1` = single line, `0` = no limit |
 | `description_lines` | number | `1` | Same for the description line. Line breaks in the text (e.g. a multi-line logbook message) are kept when it wraps |
 | `severity_colors` | object | *(see above)* | Override colors per severity level |
+| `styles` | string | *none* | Custom CSS for the card and the detail dialog (see below) |
+
+#### Custom CSS
+
+`appearance.styles` is applied after the card's own styles, so your rule wins when the selectors are equally specific. In the visual editor it is **Custom CSS** under **Appearance**.
+
+```yaml
+appearance:
+  styles: |
+    ha-card { background: rgba(20, 20, 30, 0.8); }
+    chronicle-vertical-timeline::part(event-title) { color: var(--primary-color); }
+    .dialog { border-radius: 8px; }
+```
+
+- **Card frame:** use normal selectors: `ha-card`, `.card-header`, `.title`, `.card-content`.
+- **Inside the timeline:** use `::part(...)` on `chronicle-vertical-timeline` or `chronicle-horizontal-timeline`.
+- **Detail dialog:** use its class names: `.overlay`, `.dialog`, `.close-btn`, `.header-icon`, `.header-title`, `.header-time`, `.severity-tag`, `.tag`, `.description`, `.details`, `.more-info-btn`, `.meta-table`. The background colors of `.header-icon` and `.severity-tag` need `!important`.
+
+The same CSS goes into the card and the dialog, so a `:host` rule affects both.
+
+| Parts | Layouts |
+|-------|---------|
+| `timeline`, `timeline-inner`, `event-card`, `event-icon`, `event-title`, `event-time`, `event-thumbnail`, `group-header`, `group-icon`, `group-count`, `group-summary`, `group-time`, `group-children`, `empty-state`, `empty-text` | Both |
+| `date-section`, `date-header`, `date-label`, `date-line`, `date-count`, `event-row`, `event-description`, `event-details`, `event-tag`, `severity-badge`, `group-row`, `group-thumbnail`, `group-chevron` | Vertical |
+| `event-body`, `scroll-btn`, `scroll-btn-left`, `scroll-btn-right` | Horizontal |
 
 ### Actions
 
@@ -618,7 +658,7 @@ sources:
 
 The older button format still works: `type: service` (`service`, `serviceData`, `target`), `type: navigate` (`url`), and `type: fire-event` (`eventType`, `eventData` — fires a DOM event for other cards to catch).
 
-**Placeholders** — every string in an action (tap/hold actions and buttons) expands `{field}` placeholders against the event it belongs to: `{id}` (the raw upstream id for REST sources — e.g. the Frigate event id), `{entity}`, `{title}`, `{source}`, `{start}`, `{end}`, `{media_url}`, `{clip_url}`, `{category}`, `{severity}`, plus any scalar metadata key (e.g. `{new_state}` for history events) and dotted paths into object metadata (e.g. `{attributes.temperature}`). Unknown placeholders are left as-is.
+**Placeholders** — every string in an action (tap/hold actions and buttons) expands `{field}` placeholders against the event it belongs to: `{id}` (the raw upstream id for REST sources — e.g. the Frigate event id), `{entity}`, `{title}`, `{source}`, `{start}`, `{end}`, `{media_url}` (without the signature Chronicle adds for display), `{clip_url}`, `{category}`, `{severity}`, plus any scalar metadata key (e.g. `{new_state}` for history events) and dotted paths into object metadata (e.g. `{attributes.temperature}`). Unknown placeholders are left as-is.
 
 ```yaml
 tap_action:
