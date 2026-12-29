@@ -890,6 +890,9 @@
       <span class="hl-key">description</span>: <span class="hl-str">details</span>
       <span class="hl-key">mediaUrl</span>: <span class="hl-str">image_url</span>
       <span class="hl-key">category</span>: <span class="hl-str">type</span>
+    <span class="hl-key">severity_map</span>:
+      <span class="hl-str">"Left Open"</span>: <span class="hl-str">warning</span>
+    <span class="hl-key">default_severity</span>: <span class="hl-str">info</span>
     <span class="hl-key">poll_interval</span>: <span class="hl-num">60</span></div>
         </div>
 
@@ -915,6 +918,9 @@
     <span class="hl-key">clip_url_template</span>: <span class="hl-str">/api/frigate/notifications/{id}/clip.mp4</span></div>
         </div>
 
+        <p>For REST and WebSocket sources, <code>severity_map</code> matches case-insensitive substrings in the combined title, category, and label. Chronicle uses a valid API severity (including <code>field_map.severity</code>) first, then the first matching valid rule in map order, then a valid <code>default_severity</code>, then <code>info</code>. Supported values are <code>critical</code>, <code>warning</code>, <code>info</code>, and <code>debug</code>. Blank patterns and invalid severity values are skipped.</p>
+        <p>In the visual editor, open the source&rsquo;s <strong>Appearance</strong> section to edit <strong>Severity map</strong>.</p>
+
         <table class="doc-table">
           <thead>
             <tr><th>Option</th><th>Type</th><th>Description</th></tr>
@@ -924,6 +930,7 @@
             <tr><td><code>ws_params</code></td><td>object</td><td>WebSocket message parameters (alternative to <code>url</code>)</td></tr>
             <tr><td><code>response_path</code></td><td>string</td><td>Dot-notation path to the events array in the response</td></tr>
             <tr><td><code>field_map</code></td><td>object</td><td>Maps response fields to Chronicle event fields</td></tr>
+            <tr><td><code>severity_map</code></td><td>object</td><td>Keyword-to-severity rules for REST and WebSocket events (e.g. <code>{"Left Open": "warning"}</code>)</td></tr>
             <tr><td><code>media_url_template</code></td><td>string</td><td>Template for media URLs with <code>{field}</code> placeholders</td></tr>
             <tr><td><code>clip_url_template</code></td><td>string</td><td>Video clip URL template with the same <code>{field}</code> placeholders as <code>media_url_template</code> (e.g. <code>/api/frigate/notifications/{id}/clip.mp4</code>). The detail dialog plays the clip in an inline video player instead of the still image. For Frigate clip URLs, Safari and iOS play the matching HLS playlist automatically (see <a href="#ios-clips">Clip playback on iPhone/iPad</a>)</td></tr>
             <tr><td><code>poll_interval</code></td><td>number</td><td>Polling interval in seconds</td></tr>
@@ -1546,7 +1553,7 @@
       <!-- ===== SEVERITY SYSTEM ===== -->
       <div class="doc-section" id="severity">
         <h2>Severity System</h2>
-        <p>Chronicle supports four severity levels. Each event can have a severity set via the source <code>default_severity</code>, <code>field_map</code>, or static event config. Severity badges appear on events and can be restyled via <code>appearance.severity_colors</code>.</p>
+        <p>Chronicle supports four severity levels. Set a default per source with <code>default_severity</code>, set severity on individual static events, or <a href="#source-rest">configure severity for REST and WebSocket sources</a>. Style severity badges with <code>appearance.severity_colors</code>.</p>
         <table class="doc-table">
           <thead>
             <tr><th>Level</th><th>Default Color</th><th>Use Case</th></tr>

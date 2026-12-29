@@ -130,6 +130,9 @@ sources:
       description: details
       mediaUrl: image_url
       category: type
+    severity_map:
+      "Left Open": warning
+    default_severity: info
     poll_interval: 60              # Seconds between fetches (default: 30)
 
   # Home Assistant WebSocket command
@@ -146,6 +149,10 @@ sources:
       entityId: camera
     media_url_template: /api/frigate/notifications/{id}/snapshot.jpg
 ```
+
+For REST and WebSocket sources, `severity_map` matches case-insensitive substrings in the combined title, category, and label. Chronicle uses a valid severity from the API (including `field_map.severity`) first, then the first matching valid rule in map order, then a valid `default_severity`, then `info`. The supported values are `critical`, `warning`, `info`, and `debug`. Blank patterns and invalid severity values are skipped.
+
+In the visual editor, open the source's **Appearance** section to edit **Severity map**.
 
 #### History Source
 
@@ -390,6 +397,7 @@ Dates may be ISO strings (`2025-04-01T10:00:00`, `2025-04-01 10:00:00+01:00`), d
 | `ws_params` | object | WebSocket message params (alternative to `url`). E.g. `{ type: "frigate/events/get" }` |
 | `response_path` | string | Dot-notation path to the events array in the response (e.g. `data.events`) |
 | `field_map` | object | Map response fields to Chronicle fields. Keys are Chronicle field names, values are source field names |
+| `severity_map` | object | Keyword-to-severity rules for REST and WebSocket events (e.g. `{"Left Open": "warning"}`) |
 | `media_url_template` | string | URL template with `{field}` placeholders (e.g. `/api/frigate/notifications/{id}/snapshot.jpg`) |
 | `clip_url_template` | string | Video clip URL template, same `{field}` placeholders. The detail dialog plays the clip in an inline video player instead of the still/gif. For Frigate clip URLs, Safari and iOS play the matching HLS playlist automatically (see [Clip playback on iPhone/iPad](#clip-playback-on-iphoneipad)) |
 | `poll_interval` | number | Seconds between fetches (default: 30) |
