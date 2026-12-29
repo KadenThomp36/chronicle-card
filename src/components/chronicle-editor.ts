@@ -100,7 +100,7 @@ const HELPERS: Record<string, string> = {
   show_description: 'Secondary line such as "Off → On".',
   title_lines: 'Lines a long title can wrap onto before it is cut off with "…". 1 = single line, 0 = no limit.',
   description_lines: 'Same for the description line.',
-  styles: 'CSS injected into the card to override defaults (use ::part(...) for inner timeline/event elements).',
+  styles: 'CSS for the card and the detail dialog. Use ::part(...) for elements inside the timeline, e.g. chronicle-vertical-timeline::part(event-title).',
 };
 
 @customElement(EDITOR_NAME)

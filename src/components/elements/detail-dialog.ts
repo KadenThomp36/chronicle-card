@@ -5,6 +5,7 @@ import { getSeverityColor, safeColor, validIcon } from '../../utils/color-utils'
 import { formatDateTime } from '../../utils/date-utils';
 import { localize } from '../../localize';
 import { HomeAssistant } from '../../types';
+import { applyCustomCss } from '../../utils/custom-css';
 import { authorizeClipUrl, clipCandidates } from '../../utils/clip-url';
 
 const VIDEO_RE = /\.(mp4|webm|mov|m3u8|mkv|ogv)([?#]|$)/i;
@@ -291,6 +292,11 @@ export class DetailDialog extends LitElement {
     return nothing;
   }
 
+  protected updated(): void {
+    const shadow = this._container?.shadowRoot;
+    if (shadow) applyCustomCss(shadow, this.customStyles);
+  }
+
   show(event: ChronicleEvent, hass?: HomeAssistant): void {
     clearTimeout(this._closeTimer);
     this._event = event;
@@ -332,6 +338,7 @@ export class DetailDialog extends LitElement {
     document.body.appendChild(this._container);
     const shadow = this._container.attachShadow({ mode: 'open' });
     adoptStyles(shadow, [dialogStyles]);
+    applyCustomCss(shadow, this.customStyles);
   }
 
   private _removeContainer(): void {
@@ -426,7 +433,6 @@ export class DetailDialog extends LitElement {
           </div>
         </div>
       </div>
-      ${this.customStyles ? html`<style>${this.customStyles}</style>` : nothing}
     `;
   }
 

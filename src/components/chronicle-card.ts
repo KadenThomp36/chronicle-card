@@ -6,6 +6,7 @@ import { ChronicleEvent, EventGroup } from '../models/event';
 import { EventStore } from '../store/event-store';
 import { setLocale } from '../localize';
 import { setFormatContext } from '../utils/date-utils';
+import { applyCustomCss } from '../utils/custom-css';
 import { EDITOR_NAME } from '../constants';
 import type { DetailDialog } from './elements/detail-dialog';
 import './layouts/vertical-timeline';
@@ -159,6 +160,9 @@ export class ChronicleCard extends LitElement {
     // Reflect a `fill` attribute so :host([fill]) styles stretch the card to
     // the height the dashboard hands us (Panel layout, sized grid sections).
     this.toggleAttribute('fill', this._fill);
+    if (changed.has('_config' as keyof ChronicleCard)) {
+      applyCustomCss(this.renderRoot as ShadowRoot, this._config?.appearance?.styles);
+    }
   }
 
   static styles = css`
@@ -294,7 +298,6 @@ export class ChronicleCard extends LitElement {
         </div>
 
         <chronicle-detail-dialog .severityColors=${appearance.severity_colors} .customStyles=${appearance.styles}></chronicle-detail-dialog>
-        ${appearance.styles ? html`<style>${appearance.styles}</style>` : nothing}
       </ha-card>
     `;
   }

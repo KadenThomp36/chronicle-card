@@ -167,7 +167,7 @@ export interface AppearanceConfig {
   /** Same for the description line. */
   description_lines?: number;
   severity_colors?: Partial<Record<SeverityLevel, string>>;
-  /** Custom CSS rules injected into the card shadow root to override default styles. */
+  /** Custom CSS for the card and the detail dialog, applied after the default styles. */
   styles?: string;
 }
 

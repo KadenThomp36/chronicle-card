@@ -267,11 +267,11 @@ export class EventGroupElement extends LitElement {
                   i === 2 && extraCount > 0
                     ? html`
                         <div class="thumb-more-wrap">
-                          <img src=${url} alt="" loading="lazy" />
+                          <img part="group-thumbnail" src=${url} alt="" loading="lazy" />
                           <span class="more-count">+${extraCount}</span>
                         </div>
                       `
-                    : html`<img class="thumb" src=${url} alt="" loading="lazy" />`
+                    : html`<img class="thumb" part="group-thumbnail" src=${url} alt="" loading="lazy" />`
                 )}
               </div>
             ` : nothing}
