@@ -41,9 +41,11 @@ export const CATEGORY_COLORS: Record<string, string> = {
   default: '#78909C',
 };
 
-export const CARD_VERSION = '1.15.1';
+export const CARD_VERSION = '1.16.0';
 export const CARD_NAME = 'chronicle-card';
 export const EDITOR_NAME = 'chronicle-card-editor';
 
 export const DEFAULT_POLL_INTERVAL = 30;
 export const MEDIA_CACHE_TTL = 3 * 60 * 60 * 1000; // 3 hours
+/** Lifetime of signed image URLs in seconds: 24 hours, HA's own default for resolved media. */
+export const MEDIA_URL_EXPIRES = 24 * 60 * 60;

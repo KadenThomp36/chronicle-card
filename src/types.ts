@@ -6,7 +6,8 @@ export interface HomeAssistant {
   states: Record<string, HassEntity>;
   language: string;
   locale: HassLocale;
-  config: { time_zone: string };
+  /** `state` is "RUNNING" once HA has finished starting. */
+  config: { time_zone: string; state?: string };
   themes: { darkMode: boolean };
   localize: (key: string, ...args: unknown[]) => string;
   /** Native state formatting (HA 2023.9+) — device-class aware and localized. */
@@ -17,6 +18,8 @@ export interface HomeAssistant {
 
 export interface HassConnection {
   subscribeMessage: <T>(callback: (msg: T) => void, msg: Record<string, unknown>) => Promise<() => void>;
+  /** "ready" fires after a reconnect. */
+  addEventListener?: (event: 'ready', callback: () => void) => void;
 }
 
 export interface HassEntity {

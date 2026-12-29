@@ -14,6 +14,8 @@ export interface ChronicleEvent {
   start: string;
   end: string;
   mediaUrl?: string;
+  /** `mediaUrl` as configured, when it was signed or resolved for display. */
+  rawMediaUrl?: string;
   mediaContentId?: string;
   icon: string;
   color: string;

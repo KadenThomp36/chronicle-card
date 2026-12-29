@@ -32,7 +32,8 @@ export function expandPlaceholders(template: string, event: ChronicleEvent, drop
     severity: event.severity,
     start: event.start,
     end: event.end,
-    media_url: event.mediaUrl ?? '',
+    // Unsigned: signatures expire, and shouldn't end up in logs or services
+    media_url: event.rawMediaUrl ?? event.mediaUrl ?? '',
   });
 
   return template.replace(/\{([\w.]+)\}/g, (match, key: string) => {

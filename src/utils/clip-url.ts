@@ -1,4 +1,5 @@
 import { HomeAssistant } from '../types';
+import { parseSignable, signUrl } from './sign-url';
 
 /**
  * Turning an event's clip URL into something a `<video>` element can play.
@@ -57,15 +58,6 @@ export function isHlsUrl(url: string): boolean {
   return /\.m3u8([?#]|$)/i.test(url);
 }
 
-function parseSameOrigin(url: string): URL | undefined {
-  try {
-    const parsed = new URL(url, window.location.href);
-    return parsed.origin === window.location.origin ? parsed : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 /**
  * Frigate's HLS playlist for the same event, if `url` is a Frigate event clip:
  * the HA integration's notification proxy or Frigate's own API.
@@ -106,11 +98,6 @@ export function clipCandidates(clipUrl: string): string[] {
   return playable.length ? playable : [clipUrl];
 }
 
-/** True if a same-origin URL points at an HA path that needs auth for `<video>`/`<a>`. */
-function needsSigning(parsed: URL): boolean {
-  return /^\/(api|media)\//.test(parsed.pathname) && !parsed.searchParams.has('authSig');
-}
-
 /**
  * Make a clip URL loadable without HA's bearer token. `media-source://` ids
  * are resolved and authenticated same-origin paths are signed. Anything else,
@@ -127,14 +114,8 @@ export async function authorizeClipUrl(hass: HomeAssistant | undefined, url: str
       });
       return res?.url || url;
     }
-    const parsed = parseSameOrigin(url);
-    if (!parsed || !needsSigning(parsed)) return url;
-    const res = await hass.callWS<{ path: string }>({
-      type: 'auth/sign_path',
-      path: `${parsed.pathname}${parsed.search}`,
-      expires: SIGN_EXPIRES,
-    });
-    return res?.path || url;
+    const parsed = parseSignable(url);
+    return parsed ? await signUrl(hass, parsed, SIGN_EXPIRES) : url;
   } catch {
     return url;
   }

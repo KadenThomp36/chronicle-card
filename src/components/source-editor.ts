@@ -112,7 +112,7 @@ const HELPERS: Record<string, string> = {
   clip_url_template: 'Video URL played in the detail dialog, e.g. /api/frigate/notifications/{id}/clip.mp4 (on iPhone/iPad/Safari the matching HLS playlist is used automatically).',
   poll_interval: 'Seconds between refreshes (default 30).',
   show_attributes: 'Attribute values shown under each event.',
-  image_template: 'A URL/path, or a Jinja2 template. Variables: entity_id, state, old_state, timestamp, attributes, source_name. Use /local/ or proxy URLs — camera_proxy needs auth that images can\'t send.',
+  image_template: 'A URL/path, or a Jinja2 template. Variables: entity_id, state, old_state, timestamp, attributes, source_name. /api/ and /media/ paths are signed for you. camera_proxy shows the current picture, not the one from the event.',
   clip_template: 'Video URL/path, media-source:// id or Jinja2 template (same variables as the image template), played in the detail dialog. Plain URLs can use {field} placeholders.',
   events: 'List of events: title, start, end, description, icon, color, severity, category.',
   actions: 'Buttons under each event. Native actions use tap_action keys (action: perform-action, …); strings support {field} placeholders.',

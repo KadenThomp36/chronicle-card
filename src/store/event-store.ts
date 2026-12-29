@@ -4,7 +4,7 @@ import { ChronicleCardConfig, DEFAULT_CONFIG, GroupingConfig, SourceConfig } fro
 import { ISourceAdapter } from '../adapters/adapter';
 import { adapterRegistry } from '../adapters/adapter-registry';
 import { groupEvents, groupKey } from './event-grouper';
-import { resolveMediaUrl } from '../utils/media-resolver';
+import { authorizeImageUrl, resolveMediaUrl } from '../utils/media-resolver';
 import { isJinjaTemplate, renderTemplate, TemplateContext } from '../utils/template-renderer';
 import { expandPlaceholders } from '../utils/action-placeholders';
 import { startOfDay, timestampOf } from '../utils/date-utils';
@@ -196,7 +196,7 @@ export class EventStore {
         this.recentLive.delete(id);
       } else {
         seen.add(id);
-        unique.push(live.event);
+        unique.push({ ...live.event });
       }
     }
 
@@ -204,6 +204,8 @@ export class EventStore {
 
     await this.resolveMedia(hass, unique);
     await this.resolveTemplates(hass, unique);
+    if (generation !== this.generation) return;
+    await this.authorizeImages(hass, this.selectEvents(unique));
 
     if (generation !== this.generation) return;
 
@@ -233,6 +235,7 @@ export class EventStore {
 
     await this.resolveMedia(hass, added);
     await this.resolveTemplates(hass, added);
+    await this.authorizeImages(hass, added);
     if (generation !== this.generation) return;
 
     const stillNew = added.filter((e) => !this.allEvents.some((x) => isSameEvent(x, e)));
@@ -243,8 +246,9 @@ export class EventStore {
     this.applyFiltersAndGroup();
   }
 
-  private applyFiltersAndGroup(): void {
-    let events = [...this.allEvents];
+  /** Events that pass the filters, capped at `max_events`. */
+  private selectEvents(all: ChronicleEvent[]): ChronicleEvent[] {
+    let events = [...all];
     const filters = this.config.filters ?? {};
 
     // Category filter
@@ -307,9 +311,11 @@ export class EventStore {
 
     // Limit
     const max = this.config.max_events ?? DEFAULT_CONFIG.max_events ?? 50;
-    if (events.length > max) {
-      events = events.slice(0, max);
-    }
+    return events.length > max ? events.slice(0, max) : events;
+  }
+
+  private applyFiltersAndGroup(): void {
+    const events = this.selectEvents(this.allEvents);
 
     // Card-level grouping defaults (used as fallback when a source doesn't
     // declare its own grouping config).
@@ -452,6 +458,21 @@ export class EventStore {
         }),
       );
     }
+  }
+
+  /**
+   * Sign (or resolve) image URLs that `<img>` can't load on its own. Only for
+   * events that will be shown, so a long history doesn't cost a request each.
+   */
+  private async authorizeImages(hass: HomeAssistant, events: ChronicleEvent[]): Promise<void> {
+    await Promise.all(events.map(async (e) => {
+      const raw = e.rawMediaUrl ?? e.mediaUrl;
+      if (!raw) return;
+      const url = await authorizeImageUrl(hass, raw);
+      if (url === raw) return;
+      e.rawMediaUrl = raw;
+      e.mediaUrl = url;
+    }));
   }
 
   private computeHash(events: ChronicleEvent[]): string {
